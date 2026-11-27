@@ -78,7 +78,7 @@ async function listarUsuarios() {
     return resultado.rows;
 }
 
-// Actualizar los datos personales de un usuario
+// Actualizar datos personales y rol del usuario
 async function actualizarUsuario(id, usuario) {
     try {
         const resultado = await conexion.query(`
@@ -86,8 +86,18 @@ async function actualizarUsuario(id, usuario) {
                 UPDATE usuarios
                 SET nombre = $2,
                     apellido = $3,
-                    correo = $4
+                    correo = $4,
+                    rol_id = (
+                        SELECT id
+                        FROM roles
+                        WHERE nombre = $5
+                    )
                 WHERE id = $1
+                  AND EXISTS (
+                      SELECT 1
+                      FROM roles
+                      WHERE nombre = $5
+                  )
                 RETURNING id, nombre, apellido,
                           correo, activo, rol_id
             )
@@ -100,7 +110,8 @@ async function actualizarUsuario(id, usuario) {
             id,
             usuario.nombre,
             usuario.apellido,
-            usuario.correo
+            usuario.correo,
+            usuario.rol
         ]);
 
         return resultado.rows[0] || null;

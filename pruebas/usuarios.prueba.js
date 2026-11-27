@@ -469,14 +469,16 @@ const servidor = aplicacion.listen(
                 'ID invalido: 400 - APROBADO'
             );
 
-            // Prueba 14: Actualizar datos personales
+            // Datos para las pruebas de actualización
             const datosActualizados = {
                 nombre: 'Usuario Actualizado',
                 apellido: 'CRUD Modificado',
                 correo: 'actualizado.' +
-                    identificador + '@hotmail.com'
+                    identificador + '@hotmail.com',
+                rol: 'paciente'
             };
 
+            // Prueba 14: Actualizar datos personales
             const actualizacion = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'PUT',
@@ -491,11 +493,100 @@ const servidor = aplicacion.listen(
                 datosActualizados.correo
             );
 
-            console.log(
-                'Actualizar usuario: 200 - APROBADO'
+            comprobar.equal(
+                actualizacion.datos.usuario.rol,
+                'paciente'
             );
 
-            // Prueba 15: Impedir correo duplicado al actualizar
+            console.log(
+                'Actualizar datos personales: 200 - APROBADO'
+            );
+
+            // Prueba 15: Un paciente no puede cambiar roles
+            const pacienteModificaRol = await enviarSolicitud(
+                '/api/usuarios/' + idUsuario,
+                'PUT',
+                {
+                    ...datosActualizados,
+                    rol: 'administrador'
+                },
+                tokenPaciente
+            );
+
+            comprobar.equal(pacienteModificaRol.estado, 403);
+
+            await comprobarRolBaseDatos(
+                idUsuario,
+                'paciente'
+            );
+
+            console.log(
+                'Paciente no puede cambiar roles: 403 - APROBADO'
+            );
+
+            // Prueba 16: Cambiar de paciente a administrador
+            const cambioAAdministrador = await enviarSolicitud(
+                '/api/usuarios/' + idUsuario,
+                'PUT',
+                {
+                    ...datosActualizados,
+                    rol: 'administrador'
+                },
+                tokenAdmin
+            );
+
+            comprobar.equal(cambioAAdministrador.estado, 200);
+
+            comprobar.equal(
+                cambioAAdministrador.datos.usuario.rol,
+                'administrador'
+            );
+
+            await comprobarRolBaseDatos(
+                idUsuario,
+                'administrador'
+            );
+
+            console.log(
+                'Cambio de paciente a administrador: 200 - APROBADO'
+            );
+
+            console.log(
+                'Rol administrador actualizado en PostgreSQL: APROBADO'
+            );
+
+            // Prueba 17: Cambiar de administrador a paciente
+            const cambioAPaciente = await enviarSolicitud(
+                '/api/usuarios/' + idUsuario,
+                'PUT',
+                {
+                    ...datosActualizados,
+                    rol: 'paciente'
+                },
+                tokenAdmin
+            );
+
+            comprobar.equal(cambioAPaciente.estado, 200);
+
+            comprobar.equal(
+                cambioAPaciente.datos.usuario.rol,
+                'paciente'
+            );
+
+            await comprobarRolBaseDatos(
+                idUsuario,
+                'paciente'
+            );
+
+            console.log(
+                'Cambio de administrador a paciente: 200 - APROBADO'
+            );
+
+            console.log(
+                'Rol paciente actualizado en PostgreSQL: APROBADO'
+            );
+
+            // Prueba 18: Impedir correo duplicado al actualizar
             const duplicadoActualizacion =
                 await enviarSolicitud(
                     '/api/usuarios/' + idUsuario,
@@ -503,7 +594,8 @@ const servidor = aplicacion.listen(
                     {
                         nombre: 'Usuario Actualizado',
                         apellido: 'CRUD Modificado',
-                        correo: usuarioReferencia.correo
+                        correo: usuarioReferencia.correo,
+                        rol: 'paciente'
                     },
                     tokenAdmin
                 );
@@ -517,7 +609,7 @@ const servidor = aplicacion.listen(
                 'Duplicado al actualizar: 409 - APROBADO'
             );
 
-            // Prueba 16: Desactivar usuario
+            // Prueba 19: Desactivar usuario
             const desactivacion = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'DELETE',
@@ -531,7 +623,7 @@ const servidor = aplicacion.listen(
                 'Desactivar usuario: 204 - APROBADO'
             );
 
-            // Prueba 17: Comprobar que no se borro fisicamente
+            // Prueba 20: Comprobar que no se borro fisicamente
             const desactivado = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'GET',
@@ -551,7 +643,7 @@ const servidor = aplicacion.listen(
             );
 
             console.log('------------------------------');
-            console.log('Todas las pruebas aprobadas: 17 de 17');
+            console.log('Todas las pruebas aprobadas: 20 de 20');
 
         } catch (error) {
 
@@ -571,4 +663,4 @@ const servidor = aplicacion.listen(
             await conexion.end();
         }
     }
-);
+)

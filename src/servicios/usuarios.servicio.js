@@ -16,7 +16,8 @@ function prepararDatosUsuario(datos) {
     return {
         nombre: datos.nombre.trim(),
         apellido: datos.apellido.trim(),
-        correo: datos.correo.trim().toLowerCase()
+        correo: datos.correo.trim().toLowerCase(),
+        rol: datos.rol
     };
 }
 
@@ -27,9 +28,11 @@ async function guardarUsuario(datos, rol) {
     );
 
     const usuario = {
-        ...prepararDatosUsuario(datos),
-        hash,
-        rol
+        ...prepararDatosUsuario({
+            ...datos,
+            rol
+        }),
+        hash
     };
 
     const resultado = await repositorio.crearUsuario(
@@ -82,7 +85,7 @@ async function obtenerUsuario(id) {
     );
 }
 
-// Actualizar los datos personales
+// Actualizar los datos personales y el rol
 async function actualizarUsuario(id, datos) {
     const usuario = prepararDatosUsuario(datos);
 

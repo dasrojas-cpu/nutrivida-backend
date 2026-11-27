@@ -144,8 +144,40 @@ function validarCreacionAdministrativa(datos) {
 
 // Validar la actualizacion de un usuario
 function validarActualizacion(datos) {
-    return validarDatosPersonales(datos);
-}
+    if (!datos || typeof datos !== 'object' ||
+        Array.isArray(datos)) {
+        return 'Datos de usuario invalidos';
+    }
+
+    const camposPermitidos = [
+        'nombre',
+        'apellido',
+        'correo',
+        'rol'
+    ];
+
+    if (Object.keys(datos).some(
+        campo => !camposPermitidos.includes(campo)
+    )) {
+        return 'Existen campos no permitidos';
+    }
+
+    const error = validarDatosPersonales({
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        correo: datos.correo
+    });
+
+    if (error) {
+        return error;
+    }
+
+    if (!['paciente', 'administrador'].includes(datos.rol)) {
+        return 'Rol de usuario invalido';
+    }
+
+    return null;
+    }
 
 // Validar el identificador de un usuario
 function validarIdUsuario(id) {
