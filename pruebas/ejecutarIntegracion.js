@@ -17,6 +17,7 @@ const pruebas = [
     'autenticacion',
     'perfil',
     'administracion',
+    'usuarios',
     'edicionServicios',
     'reservas'
 ];

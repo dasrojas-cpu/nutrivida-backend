@@ -40,7 +40,7 @@ async function buscarPorCorreo(correo) {
     return resultado.rows[0] || null;
 }
 
-// Buscar el perfil de un usuario
+// Buscar un usuario por identificador
 async function buscarPorId(id) {
     const resultado = await conexion.query(`
         SELECT u.id, u.nombre, u.apellido,
@@ -54,8 +54,74 @@ async function buscarPorId(id) {
     return resultado.rows[0] || null;
 }
 
+// Listar todos los usuarios
+async function listarUsuarios() {
+    const resultado = await conexion.query(`
+        SELECT u.id, u.nombre, u.apellido,
+               u.correo, u.activo,
+               r.nombre AS rol
+        FROM usuarios u
+        INNER JOIN roles r ON u.rol_id = r.id
+        ORDER BY u.id ASC
+    `);
+
+    return resultado.rows;
+}
+
+// Actualizar los datos personales de un usuario
+async function actualizarUsuario(id, usuario) {
+    try {
+        const resultado = await conexion.query(`
+            WITH usuario_actualizado AS (
+                UPDATE usuarios
+                SET nombre = $2,
+                    apellido = $3,
+                    correo = $4
+                WHERE id = $1
+                RETURNING id, nombre, apellido,
+                          correo, activo, rol_id
+            )
+            SELECT u.id, u.nombre, u.apellido,
+                   u.correo, u.activo,
+                   r.nombre AS rol
+            FROM usuario_actualizado u
+            INNER JOIN roles r ON u.rol_id = r.id
+        `, [
+            id,
+            usuario.nombre,
+            usuario.apellido,
+            usuario.correo
+        ]);
+
+        return resultado.rows[0] || null;
+
+    } catch (error) {
+        if (error.code === '23505') {
+            return { error: 'duplicado' };
+        }
+
+        throw error;
+    }
+}
+
+// Desactivar un usuario sin eliminar sus datos
+async function desactivarUsuario(id) {
+    const resultado = await conexion.query(`
+        UPDATE usuarios
+        SET activo = FALSE
+        WHERE id = $1
+          AND activo = TRUE
+        RETURNING id
+    `, [id]);
+
+    return resultado.rows[0] || null;
+}
+
 module.exports = {
     crearUsuario,
     buscarPorCorreo,
-    buscarPorId
+    buscarPorId,
+    listarUsuarios,
+    actualizarUsuario,
+    desactivarUsuario
 };

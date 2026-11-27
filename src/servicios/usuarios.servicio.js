@@ -10,16 +10,23 @@ const modelo = require(
     '../modelos/usuarios.modelo'
 );
 
-// Registrar un nuevo paciente
-async function registrarUsuario(datos) {
+// Preparar los datos de un usuario
+function prepararDatosUsuario(datos) {
+    return {
+        nombre: datos.nombre.trim(),
+        apellido: datos.apellido.trim(),
+        correo: datos.correo.trim().toLowerCase()
+    };
+}
+
+// Crear un usuario y proteger su contraseña
+async function guardarUsuario(datos) {
     const hash = await seguridad.protegerContrasena(
         datos.contrasena
     );
 
     const usuario = {
-        nombre: datos.nombre.trim(),
-        apellido: datos.apellido.trim(),
-        correo: datos.correo.trim().toLowerCase(),
+        ...prepararDatosUsuario(datos),
         hash: hash
     };
 
@@ -37,6 +44,75 @@ async function registrarUsuario(datos) {
     );
 }
 
+// Registrar un nuevo paciente
+async function registrarUsuario(datos) {
+    return guardarUsuario(datos);
+}
+
+// Crear un usuario desde la administracion
+async function crearUsuarioAdministrativo(datos) {
+    return guardarUsuario(datos);
+}
+
+// Listar todos los usuarios
+async function listarUsuarios() {
+    const usuarios = await repositorio.listarUsuarios();
+
+    return usuarios.map(usuario =>
+        modelo.representarUsuario(
+            usuario,
+            usuario.rol
+        )
+    );
+}
+
+// Consultar un usuario por identificador
+async function obtenerUsuario(id) {
+    const usuario = await repositorio.buscarPorId(id);
+
+    if (!usuario) {
+        return null;
+    }
+
+    return modelo.representarUsuario(
+        usuario,
+        usuario.rol
+    );
+}
+
+// Actualizar los datos personales
+async function actualizarUsuario(id, datos) {
+    const usuario = prepararDatosUsuario(datos);
+
+    const resultado = await repositorio.actualizarUsuario(
+        id,
+        usuario
+    );
+
+    if (!resultado) {
+        return null;
+    }
+
+    if (resultado.error) {
+        return resultado;
+    }
+
+    return modelo.representarUsuario(
+        resultado,
+        resultado.rol
+    );
+}
+
+// Desactivar un usuario
+async function desactivarUsuario(id) {
+    return repositorio.desactivarUsuario(id);
+}
+
 module.exports = {
-    registrarUsuario
+    registrarUsuario,
+    crearUsuarioAdministrativo,
+    listarUsuarios,
+    obtenerUsuario,
+    actualizarUsuario,
+    desactivarUsuario
 };

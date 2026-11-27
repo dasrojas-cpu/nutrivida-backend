@@ -25,10 +25,76 @@ async function comprobarDocumentacion() {
         }
     }
 
-    // Comprobar la cantidad de operaciones documentadas
-    comprobar.equal(operaciones, 11);
+    comprobar.equal(operaciones, 16);
 
-    // Comprobar la documentacion de nutricionistas
+    console.log('Cantidad de operaciones: APROBADO');
+
+    // Comprobar las cinco operaciones de usuarios
+    const operacionesUsuarios = [
+        ['post', '/api/usuarios'],
+        ['get', '/api/usuarios'],
+        ['get', '/api/usuarios/{id}'],
+        ['put', '/api/usuarios/{id}'],
+        ['delete', '/api/usuarios/{id}']
+    ];
+
+    for (const [metodo, ruta] of operacionesUsuarios) {
+
+        const operacion = documento.paths[ruta]?.[metodo];
+
+        comprobar.ok(
+            operacion,
+            'Falta ' + metodo + ' ' + ruta
+        );
+
+        comprobar.ok(
+            operacion.security?.some(
+                seguridad =>
+                    Array.isArray(seguridad.AutenticacionJWT)
+            ),
+            'Falta JWT en ' + metodo + ' ' + ruta
+        );
+
+        comprobar.ok(
+            operacion.responses['401']
+        );
+
+        comprobar.ok(
+            operacion.responses['403']
+        );
+    }
+
+    console.log('CRUD de usuarios: APROBADO');
+    console.log('Seguridad JWT y roles: APROBADO');
+
+    // Comprobar el esquema de actualizacion
+    const actualizacion =
+        documento.components.schemas.ActualizacionUsuario;
+
+    comprobar.ok(actualizacion);
+
+    comprobar.deepEqual(
+        actualizacion.required,
+        ['nombre', 'apellido', 'correo']
+    );
+
+    comprobar.equal(
+        actualizacion.additionalProperties,
+        false
+    );
+
+    console.log('Esquema de actualizacion: APROBADO');
+
+    // Comprobar que Hotmail este documentado
+    const registro =
+        documento.paths['/api/auth/register']?.post;
+
+    comprobar.ok(registro);
+    comprobar.ok(registro.description.includes('hotmail.com'));
+
+    console.log('Dominio Hotmail documentado: APROBADO');
+
+    // Comprobar documentacion de nutricionistas
     const nutricionistas =
         documento.paths['/api/nutricionistas']?.get;
 
@@ -38,6 +104,7 @@ async function comprobarDocumentacion() {
     comprobar.deepEqual(nutricionistas.security, []);
 
     console.log('Endpoint nutricionistas: APROBADO');
+
     console.log('------------------------------');
     console.log('Total de endpoints:', operaciones);
     console.log('Documentacion de API: APROBADO');

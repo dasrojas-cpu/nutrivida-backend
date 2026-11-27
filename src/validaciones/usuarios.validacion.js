@@ -1,21 +1,18 @@
 const dominiosPermitidos = [
     'duocuc.cl',
     'profesorduoc.cl',
-    'gmail.com'
+    'gmail.com',
+    'hotmail.com'
 ];
 
-function validarRegistro(datos) {
+// Validar los datos personales
+function validarDatosPersonales(datos) {
     if (!datos || typeof datos !== 'object' ||
         Array.isArray(datos)) {
-        return 'Datos de registro invalidos';
+        return 'Datos de usuario invalidos';
     }
 
-    const campos = [
-        'nombre',
-        'apellido',
-        'correo',
-        'contrasena'
-    ];
+    const campos = ['nombre', 'apellido', 'correo'];
 
     if (Object.keys(datos).some(
         campo => !campos.includes(campo)
@@ -50,7 +47,42 @@ function validarRegistro(datos) {
         return 'Dominio de correo no permitido';
     }
 
-    if (datos.contrasena.length < 15 ||
+    return null;
+}
+
+// Validar el registro de un paciente
+function validarRegistro(datos) {
+    if (!datos || typeof datos !== 'object' ||
+        Array.isArray(datos)) {
+        return 'Datos de registro invalidos';
+    }
+
+    const campos = [
+        'nombre',
+        'apellido',
+        'correo',
+        'contrasena'
+    ];
+
+    if (Object.keys(datos).some(
+        campo => !campos.includes(campo)
+    )) {
+        return 'Existen campos no permitidos';
+    }
+
+    const error = validarDatosPersonales({
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        correo: datos.correo
+    });
+
+    if (error) {
+        return error;
+    }
+
+    if (typeof datos.contrasena !== 'string' ||
+        !datos.contrasena.trim() ||
+        datos.contrasena.length < 15 ||
         datos.contrasena.length > 128) {
         return 'La contrasena debe tener entre 15 y 128 caracteres';
     }
@@ -58,6 +90,36 @@ function validarRegistro(datos) {
     return null;
 }
 
+// Validar la creacion administrativa
+function validarCreacionAdministrativa(datos) {
+    return validarRegistro(datos);
+}
+
+// Validar la actualizacion de un usuario
+function validarActualizacion(datos) {
+    return validarDatosPersonales(datos);
+}
+
+// Validar el identificador de un usuario
+function validarIdUsuario(id) {
+    if (typeof id !== 'string' ||
+        !/^[1-9][0-9]*$/.test(id)) {
+        return 'Identificador de usuario invalido';
+    }
+
+    const numero = Number(id);
+
+    if (!Number.isSafeInteger(numero) ||
+        numero > 2147483647) {
+        return 'Identificador de usuario invalido';
+    }
+
+    return null;
+}
+
 module.exports = {
-    validarRegistro
+    validarRegistro,
+    validarCreacionAdministrativa,
+    validarActualizacion,
+    validarIdUsuario
 };
