@@ -1,3 +1,4 @@
+
 const dominiosPermitidos = [
     'duocuc.cl',
     'profesorduoc.cl',
@@ -50,7 +51,7 @@ function validarDatosPersonales(datos) {
     return null;
 }
 
-// Validar el registro de un paciente
+// Validar el registro publico de un paciente
 function validarRegistro(datos) {
     if (!datos || typeof datos !== 'object' ||
         Array.isArray(datos)) {
@@ -122,12 +123,19 @@ function validarCreacionAdministrativa(datos) {
     }
 
     if (typeof datos.contrasena !== 'string' ||
+        !datos.contrasena.trim() ||
         datos.contrasena.length < 15 ||
         datos.contrasena.length > 128) {
         return 'La contrasena debe tener entre 15 y 128 caracteres';
     }
 
-    if (!['paciente', 'administrador'].includes(datos.rol)) {
+    const rolesPermitidos = [
+        'paciente',
+        'administrador'
+    ];
+
+    if (typeof datos.rol !== 'string' ||
+        !rolesPermitidos.includes(datos.rol)) {
         return 'Rol de usuario invalido';
     }
 
