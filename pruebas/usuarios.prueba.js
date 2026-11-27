@@ -1,4 +1,10 @@
-// Esta prueba solo se ejecuta en un esquema temporal.
+
+const aplicacion = require('../src/aplicacion');
+const conexion = require('../src/configuracion/baseDatos');
+const comprobar = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+
+// Esta prueba solo se ejecuta en un esquema temporal
 const aislamiento = process.env.PGOPTIONS || '';
 
 if (!/search_path=pruebas_[a-f0-9]{32}/.test(aislamiento)) {
@@ -8,16 +14,11 @@ if (!/search_path=pruebas_[a-f0-9]{32}/.test(aislamiento)) {
     process.exit(1);
 }
 
-const aplicacion = require('../src/aplicacion');
-const conexion = require('../src/configuracion/baseDatos');
-const comprobar = require('node:assert/strict');
-const { randomUUID } = require('node:crypto');
-
 const identificador = randomUUID()
     .replace(/-/g, '')
     .slice(0, 16);
 
-const contrasena = 'NutrividaPrueba2026!';
+const contrasena = 'NutrividaPrueba2026!Segura';
 
 // Usuarios ficticios
 const paciente = {
@@ -38,21 +39,30 @@ const usuarioNuevo = {
     nombre: 'Usuario',
     apellido: 'CRUD',
     correo: 'crud.' + identificador + '@gmail.com',
-    contrasena
+    contrasena,
+    rol: 'paciente'
 };
 
 const usuarioReferencia = {
     nombre: 'Usuario',
     apellido: 'Referencia',
     correo: 'referencia.' + identificador + '@gmail.com',
-    contrasena
+    contrasena,
+    rol: 'paciente'
+};
+
+const administradorNuevo = {
+    nombre: 'Administrador',
+    apellido: 'Nuevo',
+    correo: 'admin.nuevo.' + identificador + '@gmail.com',
+    contrasena,
+    rol: 'administrador'
 };
 
 const servidor = aplicacion.listen(
     0,
     '127.0.0.1',
     async () => {
-
         const direccion = 'http://127.0.0.1:' +
             servidor.address().port;
 
@@ -100,7 +110,7 @@ const servidor = aplicacion.listen(
             };
         }
 
-        // Registrar usuarios de prueba
+        // Registrar un paciente mediante el registro público
         async function registrar(usuario) {
             const resultado = await enviarSolicitud(
                 '/api/auth/register',
@@ -113,7 +123,7 @@ const servidor = aplicacion.listen(
             return resultado.datos.usuario;
         }
 
-        // Obtener token de acceso
+        // Iniciar sesión y obtener token
         async function iniciarSesion(usuario, rol) {
             const resultado = await enviarSolicitud(
                 '/api/auth/login',
@@ -125,25 +135,46 @@ const servidor = aplicacion.listen(
             );
 
             comprobar.equal(resultado.estado, 200);
-            comprobar.equal(resultado.datos.usuario.rol, rol);
+            comprobar.equal(
+                resultado.datos.usuario.rol,
+                rol
+            );
 
             return resultado.datos.accessToken;
         }
 
+        // Comprobar que el rol se guardó en PostgreSQL
+        async function comprobarRolBaseDatos(id, rolEsperado) {
+            const resultado = await conexion.query(`
+                SELECT r.nombre AS rol
+                FROM usuarios u
+                INNER JOIN roles r ON u.rol_id = r.id
+                WHERE u.id = $1
+            `, [id]);
+
+            comprobar.equal(resultado.rowCount, 1);
+            comprobar.equal(
+                resultado.rows[0].rol,
+                rolEsperado
+            );
+        }
+
         try {
 
-            // Preparar paciente y administrador
+            // Preparar paciente y administrador inicial
             await registrar(paciente);
 
             const cuentaAdmin = await registrar(
                 administrador
             );
 
-            // Asignar rol administrador a la cuenta ficticia
+            // Preparar administrador de prueba
+            // exclusivamente dentro del esquema temporal
             const cambioRol = await conexion.query(`
                 UPDATE usuarios
                 SET rol_id = (
-                    SELECT id FROM roles
+                    SELECT id
+                    FROM roles
                     WHERE nombre = 'administrador'
                 )
                 WHERE id = $1
@@ -166,7 +197,28 @@ const servidor = aplicacion.listen(
                 'administrador'
             );
 
-            // Prueba 1: Acceso sin token
+            console.log('Preparacion de usuarios: APROBADO');
+
+            // Prueba 1: Registro público no permite asignar administrador
+            const registroConRol = await enviarSolicitud(
+                '/api/auth/register',
+                'POST',
+                {
+                    nombre: 'Registro',
+                    apellido: 'Invalido',
+                    correo: 'publico.' + identificador + '@gmail.com',
+                    contrasena,
+                    rol: 'administrador'
+                }
+            );
+
+            comprobar.equal(registroConRol.estado, 400);
+
+            console.log(
+                'Registro publico no permite elegir rol: 400 - APROBADO'
+            );
+
+            // Prueba 2: Acceso sin token
             const sinToken = await enviarSolicitud(
                 '/api/usuarios',
                 'GET'
@@ -176,7 +228,7 @@ const servidor = aplicacion.listen(
 
             console.log('Sin token: 401 - APROBADO');
 
-            // Prueba 2: Paciente sin permisos de consulta
+            // Prueba 3: Paciente sin permisos de consulta
             const pacienteSinPermiso = await enviarSolicitud(
                 '/api/usuarios',
                 'GET',
@@ -186,9 +238,11 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(pacienteSinPermiso.estado, 403);
 
-            console.log('Paciente sin permisos: 403 - APROBADO');
+            console.log(
+                'Paciente sin permisos: 403 - APROBADO'
+            );
 
-            // Prueba 3: Paciente intenta crear usuarios
+            // Prueba 4: Paciente intenta crear usuarios
             const pacienteCrear = await enviarSolicitud(
                 '/api/usuarios',
                 'POST',
@@ -198,9 +252,31 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(pacienteCrear.estado, 403);
 
-            console.log('Paciente no puede crear: 403 - APROBADO');
+            console.log(
+                'Paciente no puede crear: 403 - APROBADO'
+            );
 
-            // Prueba 4: Crear usuario como administrador
+            // Prueba 5: Rechazar un rol no permitido
+            const usuarioRolInvalido = {
+                ...usuarioNuevo,
+                correo: 'invalido.' + identificador + '@gmail.com',
+                rol: 'superadministrador'
+            };
+
+            const rolInvalido = await enviarSolicitud(
+                '/api/usuarios',
+                'POST',
+                usuarioRolInvalido,
+                tokenAdmin
+            );
+
+            comprobar.equal(rolInvalido.estado, 400);
+
+            console.log(
+                'Rol no permitido: 400 - APROBADO'
+            );
+
+            // Prueba 6: Crear paciente desde administración
             const creado = await enviarSolicitud(
                 '/api/usuarios',
                 'POST',
@@ -209,6 +285,7 @@ const servidor = aplicacion.listen(
             );
 
             comprobar.equal(creado.estado, 201);
+
             comprobar.equal(
                 creado.datos.usuario.rol,
                 'paciente'
@@ -226,9 +303,76 @@ const servidor = aplicacion.listen(
 
             const idUsuario = creado.datos.usuario.id;
 
-            console.log('Crear usuario: 201 - APROBADO');
+            await comprobarRolBaseDatos(
+                idUsuario,
+                'paciente'
+            );
 
-            // Prueba 5: Correo duplicado
+            console.log(
+                'Crear paciente: 201 - APROBADO'
+            );
+
+            console.log(
+                'Rol paciente guardado en PostgreSQL: APROBADO'
+            );
+
+            // Prueba 7: Crear administrador desde administración
+            const creadoAdministrador = await enviarSolicitud(
+                '/api/usuarios',
+                'POST',
+                administradorNuevo,
+                tokenAdmin
+            );
+
+            comprobar.equal(
+                creadoAdministrador.estado,
+                201
+            );
+
+            comprobar.equal(
+                creadoAdministrador.datos.usuario.rol,
+                'administrador'
+            );
+
+            comprobar.equal(
+                'password_hash' in creadoAdministrador.datos.usuario,
+                false
+            );
+
+            comprobar.equal(
+                'hash' in creadoAdministrador.datos.usuario,
+                false
+            );
+
+            const idAdministrador =
+                creadoAdministrador.datos.usuario.id;
+
+            await comprobarRolBaseDatos(
+                idAdministrador,
+                'administrador'
+            );
+
+            console.log(
+                'Crear administrador: 201 - APROBADO'
+            );
+
+            console.log(
+                'Rol administrador guardado en PostgreSQL: APROBADO'
+            );
+
+            // Prueba 8: Iniciar sesión con el nuevo administrador
+            const tokenNuevoAdministrador = await iniciarSesion(
+                administradorNuevo,
+                'administrador'
+            );
+
+            comprobar.ok(tokenNuevoAdministrador);
+
+            console.log(
+                'Inicio de sesion del nuevo administrador: APROBADO'
+            );
+
+            // Prueba 9: Correo duplicado
             const duplicado = await enviarSolicitud(
                 '/api/usuarios',
                 'POST',
@@ -238,9 +382,11 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(duplicado.estado, 409);
 
-            console.log('Correo duplicado: 409 - APROBADO');
+            console.log(
+                'Correo duplicado: 409 - APROBADO'
+            );
 
-            // Prueba 6: Crear segundo usuario de referencia
+            // Prueba 10: Crear segundo usuario de referencia
             const referencia = await enviarSolicitud(
                 '/api/usuarios',
                 'POST',
@@ -250,9 +396,11 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(referencia.estado, 201);
 
-            console.log('Segundo usuario: 201 - APROBADO');
+            console.log(
+                'Segundo usuario: 201 - APROBADO'
+            );
 
-            // Prueba 7: Listar usuarios
+            // Prueba 11: Listar usuarios
             const listado = await enviarSolicitud(
                 '/api/usuarios',
                 'GET',
@@ -268,14 +416,22 @@ const servidor = aplicacion.listen(
                 )
             );
 
+            comprobar.ok(
+                listado.datos.usuarios.some(
+                    usuario => usuario.id === idAdministrador
+                )
+            );
+
             comprobar.equal(
                 listado.datos.total,
                 listado.datos.usuarios.length
             );
 
-            console.log('Listar usuarios: 200 - APROBADO');
+            console.log(
+                'Listar usuarios: 200 - APROBADO'
+            );
 
-            // Prueba 8: Consultar usuario por ID
+            // Prueba 12: Consultar usuario por ID
             const consulta = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'GET',
@@ -284,14 +440,22 @@ const servidor = aplicacion.listen(
             );
 
             comprobar.equal(consulta.estado, 200);
+
             comprobar.equal(
                 consulta.datos.usuario.id,
                 idUsuario
             );
 
-            console.log('Consultar usuario: 200 - APROBADO');
+            comprobar.equal(
+                consulta.datos.usuario.rol,
+                'paciente'
+            );
 
-            // Prueba 9: Identificador incorrecto
+            console.log(
+                'Consultar usuario: 200 - APROBADO'
+            );
+
+            // Prueba 13: Identificador incorrecto
             const idInvalido = await enviarSolicitud(
                 '/api/usuarios/invalido',
                 'GET',
@@ -301,9 +465,11 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(idInvalido.estado, 400);
 
-            console.log('ID invalido: 400 - APROBADO');
+            console.log(
+                'ID invalido: 400 - APROBADO'
+            );
 
-            // Prueba 10: Actualizar datos personales
+            // Prueba 14: Actualizar datos personales
             const datosActualizados = {
                 nombre: 'Usuario Actualizado',
                 apellido: 'CRUD Modificado',
@@ -319,14 +485,17 @@ const servidor = aplicacion.listen(
             );
 
             comprobar.equal(actualizacion.estado, 200);
+
             comprobar.equal(
                 actualizacion.datos.usuario.correo,
                 datosActualizados.correo
             );
 
-            console.log('Actualizar usuario: 200 - APROBADO');
+            console.log(
+                'Actualizar usuario: 200 - APROBADO'
+            );
 
-            // Prueba 11: Impedir correo duplicado al actualizar
+            // Prueba 15: Impedir correo duplicado al actualizar
             const duplicadoActualizacion =
                 await enviarSolicitud(
                     '/api/usuarios/' + idUsuario,
@@ -348,7 +517,7 @@ const servidor = aplicacion.listen(
                 'Duplicado al actualizar: 409 - APROBADO'
             );
 
-            // Prueba 12: Desactivar usuario
+            // Prueba 16: Desactivar usuario
             const desactivacion = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'DELETE',
@@ -358,9 +527,11 @@ const servidor = aplicacion.listen(
 
             comprobar.equal(desactivacion.estado, 204);
 
-            console.log('Desactivar usuario: 204 - APROBADO');
+            console.log(
+                'Desactivar usuario: 204 - APROBADO'
+            );
 
-            // Prueba 13: Comprobar que no se borro fisicamente
+            // Prueba 17: Comprobar que no se borro fisicamente
             const desactivado = await enviarSolicitud(
                 '/api/usuarios/' + idUsuario,
                 'GET',
@@ -369,6 +540,7 @@ const servidor = aplicacion.listen(
             );
 
             comprobar.equal(desactivado.estado, 200);
+
             comprobar.equal(
                 desactivado.datos.usuario.activo,
                 false
@@ -379,7 +551,7 @@ const servidor = aplicacion.listen(
             );
 
             console.log('------------------------------');
-            console.log('Todas las pruebas aprobadas: 13 de 13');
+            console.log('Todas las pruebas aprobadas: 17 de 17');
 
         } catch (error) {
 

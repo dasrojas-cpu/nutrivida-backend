@@ -1,3 +1,4 @@
+
 const repositorio = require(
     '../repositorios/usuarios.repositorio'
 );
@@ -19,15 +20,16 @@ function prepararDatosUsuario(datos) {
     };
 }
 
-// Crear un usuario y proteger su contraseña
-async function guardarUsuario(datos) {
+// Crear un usuario y proteger su contrasena
+async function guardarUsuario(datos, rol) {
     const hash = await seguridad.protegerContrasena(
         datos.contrasena
     );
 
     const usuario = {
         ...prepararDatosUsuario(datos),
-        hash: hash
+        hash,
+        rol
     };
 
     const resultado = await repositorio.crearUsuario(
@@ -40,18 +42,18 @@ async function guardarUsuario(datos) {
 
     return modelo.representarUsuario(
         resultado,
-        'paciente'
+        resultado.rol
     );
 }
 
 // Registrar un nuevo paciente
 async function registrarUsuario(datos) {
-    return guardarUsuario(datos);
+    return guardarUsuario(datos, 'paciente');
 }
 
 // Crear un usuario desde la administracion
 async function crearUsuarioAdministrativo(datos) {
-    return guardarUsuario(datos);
+    return guardarUsuario(datos, datos.rol);
 }
 
 // Listar todos los usuarios

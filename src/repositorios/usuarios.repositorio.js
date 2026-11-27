@@ -1,26 +1,36 @@
+
 const conexion = require('../configuracion/baseDatos');
 
-// Crear una cuenta de paciente
+// Crear una cuenta con el rol seleccionado
 async function crearUsuario(usuario) {
     const resultado = await conexion.query(`
-        INSERT INTO usuarios (
-            nombre,
-            apellido,
-            correo,
-            password_hash,
-            rol_id
+        WITH usuario_insertado AS (
+            INSERT INTO usuarios (
+                nombre,
+                apellido,
+                correo,
+                password_hash,
+                rol_id
+            )
+            VALUES (
+                $1, $2, $3, $4,
+                (SELECT id FROM roles WHERE nombre = $5)
+            )
+            ON CONFLICT (correo) DO NOTHING
+            RETURNING id, nombre, apellido,
+                      correo, activo, rol_id
         )
-        VALUES (
-            $1, $2, $3, $4,
-            (SELECT id FROM roles WHERE nombre = 'paciente')
-        )
-        ON CONFLICT (correo) DO NOTHING
-        RETURNING id, nombre, apellido, correo, activo
+        SELECT u.id, u.nombre, u.apellido,
+               u.correo, u.activo,
+               r.nombre AS rol
+        FROM usuario_insertado u
+        INNER JOIN roles r ON u.rol_id = r.id
     `, [
         usuario.nombre,
         usuario.apellido,
         usuario.correo,
-        usuario.hash
+        usuario.hash,
+        usuario.rol
     ]);
 
     return resultado.rows[0] || null;
