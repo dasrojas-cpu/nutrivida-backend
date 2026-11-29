@@ -113,7 +113,7 @@ const servidor = aplicacion.listen(
         // Registrar un paciente mediante el registro público
         async function registrar(usuario) {
             const resultado = await enviarSolicitud(
-                '/api/auth/register',
+                '/api/v1/auth/register',
                 'POST',
                 usuario
             );
@@ -126,7 +126,7 @@ const servidor = aplicacion.listen(
         // Iniciar sesión y obtener token
         async function iniciarSesion(usuario, rol) {
             const resultado = await enviarSolicitud(
-                '/api/auth/login',
+                '/api/v1/auth/login',
                 'POST',
                 {
                     correo: usuario.correo,
@@ -201,7 +201,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 1: Registro público no permite asignar administrador
             const registroConRol = await enviarSolicitud(
-                '/api/auth/register',
+                '/api/v1/auth/register',
                 'POST',
                 {
                     nombre: 'Registro',
@@ -220,7 +220,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 2: Acceso sin token
             const sinToken = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'GET'
             );
 
@@ -230,7 +230,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 3: Paciente sin permisos de consulta
             const pacienteSinPermiso = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'GET',
                 undefined,
                 tokenPaciente
@@ -244,7 +244,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 4: Paciente intenta crear usuarios
             const pacienteCrear = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 usuarioNuevo,
                 tokenPaciente
@@ -264,7 +264,7 @@ const servidor = aplicacion.listen(
             };
 
             const rolInvalido = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 usuarioRolInvalido,
                 tokenAdmin
@@ -278,7 +278,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 6: Crear paciente desde administración
             const creado = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 usuarioNuevo,
                 tokenAdmin
@@ -318,7 +318,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 7: Crear administrador desde administración
             const creadoAdministrador = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 administradorNuevo,
                 tokenAdmin
@@ -374,7 +374,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 9: Correo duplicado
             const duplicado = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 usuarioNuevo,
                 tokenAdmin
@@ -388,7 +388,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 10: Crear segundo usuario de referencia
             const referencia = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'POST',
                 usuarioReferencia,
                 tokenAdmin
@@ -402,7 +402,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 11: Listar usuarios
             const listado = await enviarSolicitud(
-                '/api/usuarios',
+                '/api/v1/usuarios',
                 'GET',
                 undefined,
                 tokenAdmin
@@ -433,7 +433,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 12: Consultar usuario por ID
             const consulta = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'GET',
                 undefined,
                 tokenAdmin
@@ -457,7 +457,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 13: Identificador incorrecto
             const idInvalido = await enviarSolicitud(
-                '/api/usuarios/invalido',
+                '/api/v1/usuarios/invalido',
                 'GET',
                 undefined,
                 tokenAdmin
@@ -480,7 +480,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 14: Actualizar datos personales
             const actualizacion = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'PUT',
                 datosActualizados,
                 tokenAdmin
@@ -504,7 +504,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 15: Un paciente no puede cambiar roles
             const pacienteModificaRol = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'PUT',
                 {
                     ...datosActualizados,
@@ -526,7 +526,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 16: Cambiar de paciente a administrador
             const cambioAAdministrador = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'PUT',
                 {
                     ...datosActualizados,
@@ -557,7 +557,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 17: Cambiar de administrador a paciente
             const cambioAPaciente = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'PUT',
                 {
                     ...datosActualizados,
@@ -589,7 +589,7 @@ const servidor = aplicacion.listen(
             // Prueba 18: Impedir correo duplicado al actualizar
             const duplicadoActualizacion =
                 await enviarSolicitud(
-                    '/api/usuarios/' + idUsuario,
+                    '/api/v1/usuarios/' + idUsuario,
                     'PUT',
                     {
                         nombre: 'Usuario Actualizado',
@@ -611,7 +611,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 19: Desactivar usuario
             const desactivacion = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'DELETE',
                 undefined,
                 tokenAdmin
@@ -625,7 +625,7 @@ const servidor = aplicacion.listen(
 
             // Prueba 20: Comprobar que no se borro fisicamente
             const desactivado = await enviarSolicitud(
-                '/api/usuarios/' + idUsuario,
+                '/api/v1/usuarios/' + idUsuario,
                 'GET',
                 undefined,
                 tokenAdmin

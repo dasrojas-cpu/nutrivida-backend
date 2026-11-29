@@ -30,11 +30,11 @@ aplicacion.get('/', (solicitud, respuesta) => {
 });
 
 // Registrar las rutas de la API
-aplicacion.use('/api/servicios', rutasServicios);
-aplicacion.use('/api/auth', rutasAutenticacion);
-aplicacion.use('/api/reservas', rutasReservas);
-aplicacion.use('/api/nutricionistas', rutasNutricionistas);
-aplicacion.use('/api/usuarios', rutasUsuarios);
+aplicacion.use('/api/v1/servicios', rutasServicios);
+aplicacion.use('/api/v1/auth', rutasAutenticacion);
+aplicacion.use('/api/v1/reservas', rutasReservas);
+aplicacion.use('/api/v1/nutricionistas', rutasNutricionistas);
+aplicacion.use('/api/v1/usuarios', rutasUsuarios);
 
 // Controlar rutas inexistentes
 aplicacion.use((solicitud, respuesta) => {

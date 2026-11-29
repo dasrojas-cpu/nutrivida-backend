@@ -38,7 +38,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
     const direccion = 'http://127.0.0.1:' +
         servidor.address().port;
 
-    const rutaServicio = '/api/servicios/' +
+    const rutaServicio = '/api/v1/servicios/' +
         servicio.codigo;
 
     // Enviar solicitudes HTTP
@@ -69,7 +69,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
     // Registrar una cuenta ficticia
     async function registrar(usuario) {
         const resultado = await enviar(
-            '/api/auth/register',
+            '/api/v1/auth/register',
             'POST',
             usuario
         );
@@ -82,7 +82,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
     // Obtener un token de acceso
     async function iniciarSesion(usuario) {
         const resultado = await enviar(
-            '/api/auth/login',
+            '/api/v1/auth/login',
             'POST',
             {
                 correo: usuario.correo,
@@ -120,7 +120,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Crear un servicio ficticio
         const creado = await enviar(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             servicio,
             tokenAdmin

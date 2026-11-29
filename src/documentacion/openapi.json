@@ -312,7 +312,7 @@
     }
   },
   "paths": {
-    "/api/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "tags": [
           "Autenticacion"
@@ -374,7 +374,7 @@
         }
       }
     },
-    "/api/auth/me": {
+    "/api/v1/auth/me": {
       "get": {
         "tags": [
           "Autenticacion"
@@ -411,7 +411,7 @@
         }
       }
     },
-    "/api/auth/register": {
+    "/api/v1/auth/register": {
       "post": {
         "tags": [
           "Autenticacion"
@@ -491,7 +491,7 @@
         }
       }
     },
-    "/api/servicios": {
+    "/api/v1/servicios": {
       "get": {
         "tags": [
           "Servicios"
@@ -618,7 +618,7 @@
         }
       }
     },
-    "/api/servicios/{codigo}": {
+    "/api/v1/servicios/{codigo}": {
       "parameters": [
         {
           "name": "codigo",
@@ -843,7 +843,7 @@
         }
       }
     },
-    "/api/reservas": {
+    "/api/v1/reservas": {
       "post": {
         "tags": [
           "Reservas"
@@ -1005,7 +1005,7 @@
         }
       }
     },
-    "/api/nutricionistas": {
+    "/api/v1/nutricionistas": {
       "get": {
         "tags": [
           "Nutricionistas"
@@ -1040,7 +1040,7 @@
         }
       }
     },
-    "/api/usuarios": {
+    "/api/v1/usuarios": {
       "post": {
         "tags": [
           "Usuarios"
@@ -1199,7 +1199,7 @@
         }
       }
     },
-    "/api/usuarios/{id}": {
+    "/api/v1/usuarios/{id}": {
       "parameters": [
         {
           "name": "id",

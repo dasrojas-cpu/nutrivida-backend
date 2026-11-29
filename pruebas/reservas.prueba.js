@@ -73,7 +73,7 @@ async function enviarSolicitud(
 async function prepararCuenta(paciente) {
 
     const registro = await enviarSolicitud(
-        '/api/auth/register',
+        '/api/v1/auth/register',
         'POST',
         paciente
     );
@@ -81,7 +81,7 @@ async function prepararCuenta(paciente) {
     comprobar.equal(registro.estado, 201);
 
     const acceso = await enviarSolicitud(
-        '/api/auth/login',
+        '/api/v1/auth/login',
         'POST',
         {
             correo: paciente.correo,
@@ -100,7 +100,7 @@ async function prepararCuenta(paciente) {
 // Crear una reserva mediante la API
 async function agendar(datos, token) {
     return enviarSolicitud(
-        '/api/reservas',
+        '/api/v1/reservas',
         'POST',
         datos,
         token
@@ -295,14 +295,14 @@ async function ejecutarPruebas() {
 
         // Prueba 10: Proteccion de reservas ajenas
         const historialUno = await enviarSolicitud(
-            '/api/reservas?usuario_id=' + cuentaDos.id,
+            '/api/v1/reservas?usuario_id=' + cuentaDos.id,
             'GET',
             null,
             cuentaUno.token
         );
 
         const historialDos = await enviarSolicitud(
-            '/api/reservas',
+            '/api/v1/reservas',
             'GET',
             null,
             cuentaDos.token

@@ -15,7 +15,7 @@ const usuario = {
 const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
     const direccion = 'http://127.0.0.1:' +
-        servidor.address().port + '/api/auth';
+        servidor.address().port + '/api/v1/auth';
 
     // Enviar solicitudes de autenticacion
     async function enviarSolicitud(ruta, datos) {

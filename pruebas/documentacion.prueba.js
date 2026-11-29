@@ -31,11 +31,11 @@ async function comprobarDocumentacion() {
 
     // Comprobar las cinco operaciones de usuarios
     const operacionesUsuarios = [
-        ['post', '/api/usuarios'],
-        ['get', '/api/usuarios'],
-        ['get', '/api/usuarios/{id}'],
-        ['put', '/api/usuarios/{id}'],
-        ['delete', '/api/usuarios/{id}']
+        ['post', '/api/v1/usuarios'],
+        ['get', '/api/v1/usuarios'],
+        ['get', '/api/v1/usuarios/{id}'],
+        ['put', '/api/v1/usuarios/{id}'],
+        ['delete', '/api/v1/usuarios/{id}']
     ];
 
     for (const [metodo, ruta] of operacionesUsuarios) {
@@ -87,7 +87,7 @@ async function comprobarDocumentacion() {
 
     // Comprobar que Hotmail este documentado
     const registro =
-        documento.paths['/api/auth/register']?.post;
+        documento.paths['/api/v1/auth/register']?.post;
 
     comprobar.ok(registro);
     comprobar.ok(registro.description.includes('hotmail.com'));
@@ -96,7 +96,7 @@ async function comprobarDocumentacion() {
 
     // Comprobar documentacion de nutricionistas
     const nutricionistas =
-        documento.paths['/api/nutricionistas']?.get;
+        documento.paths['/api/v1/nutricionistas']?.get;
 
     comprobar.ok(nutricionistas);
     comprobar.ok(nutricionistas.responses['200']);

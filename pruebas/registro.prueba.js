@@ -14,7 +14,7 @@ const usuario = {
 const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
     const direccion = 'http://127.0.0.1:' +
-        servidor.address().port + '/api/auth/register';
+        servidor.address().port + '/api/v1/auth/register';
 
     // Enviar una solicitud de registro
     async function enviarRegistro(datos) {

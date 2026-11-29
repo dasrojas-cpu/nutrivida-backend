@@ -65,7 +65,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
     async function registrar(usuario) {
 
         const resultado = await enviarSolicitud(
-            '/api/auth/register',
+            '/api/v1/auth/register',
             'POST',
             usuario
         );
@@ -79,7 +79,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
     async function iniciarSesion(usuario) {
 
         const resultado = await enviarSolicitud(
-            '/api/auth/login',
+            '/api/v1/auth/login',
             'POST',
             {
                 correo: usuario.correo,
@@ -118,7 +118,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 1: Solicitud sin autenticacion
         const sinToken = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             servicio
         );
@@ -129,7 +129,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 2: Paciente sin permisos
         const sinPermisos = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             servicio,
             tokenPaciente
@@ -141,7 +141,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 3: Precio invalido
         const precioInvalido = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             {
                 ...servicio,
@@ -156,7 +156,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 4: Categoria inexistente
         const categoriaInvalida = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             {
                 ...servicio,
@@ -171,7 +171,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 5: Crear servicio como administrador
         const creado = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             servicio,
             tokenAdmin
@@ -188,7 +188,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 6: Servicio duplicado
         const duplicado = await enviarSolicitud(
-            '/api/servicios',
+            '/api/v1/servicios',
             'POST',
             servicio,
             tokenAdmin
@@ -200,7 +200,7 @@ const servidor = aplicacion.listen(0, '127.0.0.1', async () => {
 
         // Prueba 7: Consultar el servicio creado
         const consulta = await enviarSolicitud(
-            '/api/servicios/' + servicio.codigo,
+            '/api/v1/servicios/' + servicio.codigo,
             'GET'
         );
 
