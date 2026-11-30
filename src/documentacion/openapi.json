@@ -26,7 +26,7 @@
     },
     {
       "name": "Nutricionistas",
-      "description": "Consulta de profesionales disponibles"
+      "description": "Profesionales, cuentas vinculadas y agendas protegidas"
     },
     {
       "name": "Usuarios",
@@ -287,7 +287,8 @@
         "required": [
           "nombre",
           "apellido",
-          "correo"
+          "correo",
+          "rol"
         ],
         "additionalProperties": false,
         "properties": {
@@ -306,6 +307,91 @@
             "format": "email",
             "maxLength": 255,
             "example": "paciente@gmail.com"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "paciente",
+              "administrador",
+              "nutricionista"
+            ]
+          }
+        }
+      },
+      "CreacionUsuario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nombre",
+          "apellido",
+          "correo",
+          "contrasena",
+          "rol"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Paciente",
+            "maxLength": 100
+          },
+          "apellido": {
+            "type": "string",
+            "example": "Prueba",
+            "maxLength": 100
+          },
+          "correo": {
+            "type": "string",
+            "example": "paciente@gmail.com",
+            "format": "email",
+            "maxLength": 255
+          },
+          "contrasena": {
+            "type": "string",
+            "example": "ContrasenaFicticia2026",
+            "format": "password",
+            "minLength": 15,
+            "maxLength": 128
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "paciente",
+              "administrador",
+              "nutricionista"
+            ]
+          }
+        }
+      },
+      "CitaAgenda": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "paciente": {
+            "type": "string"
+          },
+          "codigo_servicio": {
+            "type": "string"
+          },
+          "servicio": {
+            "type": "string"
+          },
+          "nutricionista": {
+            "type": "string"
+          },
+          "fecha_reserva": {
+            "type": "string",
+            "format": "date"
+          },
+          "hora_reserva": {
+            "type": "string"
+          },
+          "duracion_minutos": {
+            "type": "integer"
+          },
+          "estado": {
+            "type": "string"
           }
         }
       }
@@ -318,7 +404,7 @@
           "Autenticacion"
         ],
         "summary": "Iniciar sesion",
-        "description": "Verifica las credenciales y genera un JWT valido durante 30 minutos. Disponible para pacientes y administradores.",
+        "description": "Autentica pacientes, administradores y nutricionistas. Genera un JWT con vigencia de 30 minutos.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1046,7 +1132,7 @@
           "Usuarios"
         ],
         "summary": "Crear usuario",
-        "description": "Requiere JWT y rol administrador. Crea una cuenta con rol paciente. La contraseña se protege mediante Argon2. No permite asignar roles desde el cliente.",
+        "description": "Requiere JWT y rol administrador. Permite crear cuentas de paciente, administrador y nutricionista. Las contrasenas se protegen con Argon2id.",
         "security": [
           {
             "AutenticacionJWT": []
@@ -1057,7 +1143,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Registro"
+                "$ref": "#/components/schemas/CreacionUsuario"
               }
             }
           }
@@ -1297,7 +1383,7 @@
           "Usuarios"
         ],
         "summary": "Actualizar usuario",
-        "description": "Actualiza nombre, apellido y correo. No modifica el rol ni la contraseña. Requiere JWT y rol administrador.",
+        "description": "Requiere JWT y rol administrador. Actualiza nombre, apellido, correo y rol del usuario.",
         "security": [
           {
             "AutenticacionJWT": []
@@ -1451,6 +1537,176 @@
           },
           "500": {
             "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nutricionistas/mis-citas": {
+      "get": {
+        "tags": [
+          "Nutricionistas"
+        ],
+        "summary": "Consultar mi agenda",
+        "description": "Solo nutricionistas con cuenta vinculada. La identidad se obtiene del JWT; devuelve exclusivamente las citas del profesional autenticado.",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agenda del nutricionista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CitaAgenda"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT ausente o invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol no autorizado o cuenta sin vincular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nutricionistas/{id}/usuario": {
+      "put": {
+        "tags": [
+          "Nutricionistas"
+        ],
+        "summary": "Vincular cuenta de nutricionista",
+        "description": "Solo administrador. Vincula una cuenta activa con rol nutricionista a un profesional activo, evitando vinculaciones duplicadas.",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del profesional",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "usuario_id"
+                ],
+                "properties": {
+                  "usuario_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cuenta vinculada correctamente"
+          },
+          "400": {
+            "description": "Identificadores invalidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT ausente o invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario o profesional inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rol incorrecto o vinculacion ocupada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
             "content": {
               "application/json": {
                 "schema": {

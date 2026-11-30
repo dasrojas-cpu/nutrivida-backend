@@ -21,5 +21,6 @@ ON reservas (
     fecha_reserva,
     hora_reserva
 )
-WHERE nutricionista_id IS NOT NULL;
+WHERE nutricionista_id IS NOT NULL
+  AND LOWER(COALESCE(estado, '')) <> 'cancelada';
 

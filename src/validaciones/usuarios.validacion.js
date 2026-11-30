@@ -131,7 +131,8 @@ function validarCreacionAdministrativa(datos) {
 
     const rolesPermitidos = [
         'paciente',
-        'administrador'
+        'administrador',
+        'nutricionista'
     ];
 
     if (typeof datos.rol !== 'string' ||
@@ -172,7 +173,7 @@ function validarActualizacion(datos) {
         return error;
     }
 
-    if (!['paciente', 'administrador'].includes(datos.rol)) {
+    if (!['paciente', 'administrador', 'nutricionista'].includes(datos.rol)) {
         return 'Rol de usuario invalido';
     }
 
