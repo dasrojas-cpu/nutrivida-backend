@@ -9,7 +9,8 @@ function representarReserva(datos) {
         hora_reserva: datos.hora_reserva,
         duracion_minutos: datos.duracion_minutos,
         precio: datos.precio,
-        estado: datos.estado
+        estado: datos.estado,
+        motivo: datos.motivo
     };
 }
 

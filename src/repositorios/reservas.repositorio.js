@@ -80,11 +80,12 @@ async function crearReserva(cliente, reserva) {
             hora_reserva,
             duracion_minutos,
             precio,
-            estado
+            estado,
+            motivo
         )
         VALUES (
             $1, $2, $3, $4, $5,
-            $6, $7, $8, $9, $10
+            $6, $7, $8, $9, $10, $11
         )
         RETURNING *
     `, [
@@ -97,7 +98,8 @@ async function crearReserva(cliente, reserva) {
         reserva.hora_reserva,
         reserva.duracion_minutos,
         reserva.precio,
-        reserva.estado
+        reserva.estado,
+        reserva.motivo
     ]);
 
     return resultado.rows[0];
@@ -109,6 +111,7 @@ async function listarPorUsuario(idUsuario) {
     const resultado = await conexion.query(`
         SELECT r.id,
                r.codigo_servicio,
+               r.motivo,
                s.nombre AS servicio,
                n.nombre AS nutricionista,
                TO_CHAR(

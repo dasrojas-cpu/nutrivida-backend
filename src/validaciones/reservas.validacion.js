@@ -31,7 +31,8 @@ function validarReserva(datos) {
         'codigo_servicio',
         'nutricionista_id',
         'fecha_reserva',
-        'hora_reserva'
+        'hora_reserva',
+        'motivo'
     ];
 
     if (Object.keys(datos).some(
@@ -59,6 +60,15 @@ function validarReserva(datos) {
             datos.hora_reserva
         )) {
         return 'Hora de reserva invalida';
+    }
+
+    // Exigir un motivo de consulta valido.
+    if (
+        typeof datos.motivo !== 'string' ||
+        datos.motivo.trim().length < 5 ||
+        datos.motivo.trim().length > 500
+    ) {
+        return 'El motivo debe tener entre 5 y 500 caracteres';
     }
 
     return null;
