@@ -36,11 +36,12 @@ CREATE TABLE IF NOT EXISTS servicios (
 CREATE TABLE IF NOT EXISTS nutricionistas (
     id SERIAL PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL UNIQUE,
-    activo BOOLEAN NOT NULL DEFAULT TRUE
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    usuario_id INTEGER UNIQUE REFERENCES usuarios(id)
 );
 
 INSERT INTO roles (nombre)
-VALUES ('paciente'), ('administrador')
+VALUES ('paciente'), ('administrador'), ('nutricionista')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO categorias (nombre)
@@ -63,6 +64,6 @@ CREATE TABLE IF NOT EXISTS reservas (
     correo VARCHAR(150) NOT NULL,
     fecha_reserva DATE NOT NULL,
     hora_reserva TIME NOT NULL,
-    estado VARCHAR(30) DEFAULT 'Pendiente',
+    estado VARCHAR(30) DEFAULT 'pendiente',
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

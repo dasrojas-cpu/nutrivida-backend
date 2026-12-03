@@ -35,6 +35,7 @@ async function existeConflicto(cliente, reserva) {
         SELECT id
         FROM reservas
         WHERE nutricionista_id = $1
+        AND LOWER(COALESCE(estado, '')) <> 'cancelada'
         AND (
             (
                 fecha_reserva + hora_reserva

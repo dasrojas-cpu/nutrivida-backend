@@ -1,3 +1,4 @@
+const controladorEstado = require('../controladores/estadoReserva.controlador');
 const { Router } = require('express');
 
 const controlador = require(
@@ -34,4 +35,10 @@ enrutador.get(
     controlador.listarMisReservas
 );
 
+// Solo el nutricionista asignado puede cambiar el estado de una cita.
+enrutador.patch(
+    '/:id/estado',
+    permisos.permitirRoles('nutricionista'),
+    controladorEstado.actualizarEstado
+);
 module.exports = enrutador;

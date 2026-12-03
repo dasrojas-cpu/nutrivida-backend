@@ -25,7 +25,7 @@ async function comprobarDocumentacion() {
         }
     }
 
-    comprobar.equal(operaciones, 16);
+    comprobar.equal(operaciones, 18);
 
     console.log('Cantidad de operaciones: APROBADO');
 
@@ -75,7 +75,7 @@ async function comprobarDocumentacion() {
 
     comprobar.deepEqual(
         actualizacion.required,
-        ['nombre', 'apellido', 'correo']
+        ['nombre', 'apellido', 'correo', 'rol']
     );
 
     comprobar.equal(
@@ -104,6 +104,31 @@ async function comprobarDocumentacion() {
     comprobar.deepEqual(nutricionistas.security, []);
 
     console.log('Endpoint nutricionistas: APROBADO');
+
+    // Comprobar los endpoints del EFT.
+    for (const [metodo, ruta] of [
+        ['get', '/api/v1/nutricionistas/mis-citas'],
+        ['put', '/api/v1/nutricionistas/{id}/usuario']
+    ]) {
+        const operacion = documento.paths[ruta]?.[metodo];
+
+        comprobar.ok(operacion, 'Falta ' + metodo + ' ' + ruta);
+        comprobar.ok(operacion.security?.some(
+            item => Array.isArray(item.AutenticacionJWT)
+        ));
+        comprobar.ok(operacion.responses['401']);
+        comprobar.ok(operacion.responses['403']);
+    }
+
+    comprobar.deepEqual(
+        documento.components.schemas.CreacionUsuario
+            .properties.rol.enum,
+        ['paciente', 'administrador', 'nutricionista']
+    );
+
+    console.log('Endpoints y roles del EFT: APROBADO');
+
+
 
     console.log('------------------------------');
     console.log('Total de endpoints:', operaciones);
