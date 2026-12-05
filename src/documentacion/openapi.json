@@ -731,7 +731,8 @@
             "type": "string",
             "example": "CN001",
             "minLength": 1,
-            "maxLength": 20
+            "maxLength": 20,
+            "pattern": "^[A-Z0-9]{1,20}$"
           }
         }
       ],

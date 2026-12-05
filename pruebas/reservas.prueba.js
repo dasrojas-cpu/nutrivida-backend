@@ -172,7 +172,8 @@ async function ejecutarPruebas() {
             codigo_servicio: 'CN001',
             nutricionista_id: idNutricionista,
             fecha_reserva: obtenerFechaPrueba(),
-            hora_reserva: '10:00'
+            hora_reserva: '10:00',
+            motivo: 'Consulta nutricional inicial'
         };
 
         // Prueba 1: Reserva sin token

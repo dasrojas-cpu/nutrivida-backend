@@ -4,6 +4,7 @@ const { Pool } = require('pg');
 const archivos = require('fs');
 const sistema = require('os');
 const rutas = require('path');
+const { esDireccionLocal } = require('./direccionLocal');
 
 // Configurar la seguridad de la conexion
 const seguridad = {
@@ -11,6 +12,11 @@ const seguridad = {
 };
 
 const servidor = process.env.DB_HOST || '';
+const desactivarSsl = process.env.DB_SSL?.trim().toLowerCase() === 'false';
+
+if (desactivarSsl && !esDireccionLocal(servidor)) {
+    throw new Error('DB_SSL=false solo se permite con un DB_HOST local.');
+}
 
 // Utilizar el certificado de AWS si corresponde
 if (servidor.endsWith('.rds.amazonaws.com') &&
@@ -32,7 +38,7 @@ const conexion = new Pool({
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    ssl: seguridad,
+    ssl: desactivarSsl ? false : seguridad,
     connectionTimeoutMillis: 5000
 });
 

@@ -4,7 +4,9 @@ const archivos = require('node:fs');
 const comprobar = require('node:assert/strict');
 const { randomUUID, randomBytes } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const conexion = require('../src/configuracion/baseDatos');
+const destino = require('./destinoIntegracion');
+
+let conexion;
 
 const esquema = 'pruebas_' + randomUUID().replace(/-/g, '');
 const scripts = [
@@ -18,6 +20,9 @@ async function ejecutar() {
     let creado = false;
     let fallo = false;
     try {
+        destino.verificarConfiguracionLocal();
+        conexion = require('../src/configuracion/baseDatos');
+
         // Verificar que el proceso principal trabaja desde public.
         const actual = await conexion.query('SELECT current_schema() AS esquema');
         comprobar.equal(actual.rows[0].esquema, 'public');
@@ -30,6 +35,7 @@ async function ejecutar() {
 
         const cliente = await conexion.connect();
         try {
+            await destino.verificarServidorLocal(cliente);
             await cliente.query('BEGIN');
             await cliente.query(`CREATE SCHEMA ${esquema}`);
             await cliente.query(`SET LOCAL search_path TO ${esquema}`);
@@ -70,14 +76,14 @@ async function ejecutar() {
     } finally {
         if (creado && /^pruebas_[a-f0-9]{32}$/.test(esquema)) {
             try {
-                await conexion.query(`DROP SCHEMA ${esquema} CASCADE`);
+                await destino.eliminarEsquemaTemporal(conexion, esquema);
                 console.log('Esquema temporal eliminado.');
             } catch (error) {
                 fallo = true;
                 console.error('ERROR AL LIMPIAR EL ESQUEMA:', error.message);
             }
         }
-        await conexion.end();
+        await conexion?.end();
         if (fallo) process.exitCode = 1;
     }
 }

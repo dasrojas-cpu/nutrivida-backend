@@ -155,7 +155,8 @@ async function ejecutar() {
                 codigo_servicio: 'CN001',
                 nutricionista_id: profesionales[i].id,
                 fecha_reserva: fechaReserva,
-                hora_reserva: i === 0 ? '10:00' : '11:00'
+                hora_reserva: i === 0 ? '10:00' : '11:00',
+                motivo: 'Consulta nutricional inicial'
             }, tokenPaciente);
             verificarEstado(reserva, 201, 'Crear reserva');
             idsReserva.push(reserva.datos.reserva.id);

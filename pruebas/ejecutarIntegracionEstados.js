@@ -1,7 +1,9 @@
 const archivos = require('node:fs');
 const { randomUUID, randomBytes } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const conexion = require('../src/configuracion/baseDatos');
+const destino = require('./destinoIntegracion');
+
+let conexion;
 
 const esquema = 'pruebas_' + randomUUID().replace(/-/g, '');
 
@@ -19,6 +21,7 @@ async function prepararEsquema() {
     const cliente = await conexion.connect();
 
     try {
+        await destino.verificarServidorLocal(cliente);
         await cliente.query('BEGIN');
         await cliente.query(`CREATE SCHEMA ${esquema}`);
         await cliente.query(`SET LOCAL search_path TO ${esquema}`);
@@ -64,6 +67,8 @@ async function ejecutarIntegracion() {
     let esquemaCreado = false;
 
     try {
+        destino.verificarConfiguracionLocal();
+        conexion = require('../src/configuracion/baseDatos');
         await prepararEsquema();
         esquemaCreado = true;
 
@@ -114,9 +119,7 @@ async function ejecutarIntegracion() {
         try {
             // Eliminar exclusivamente el esquema temporal creado.
             if (esquemaCreado && /^pruebas_[a-f0-9]{32}$/.test(esquema)) {
-                await conexion.query(
-                    `DROP SCHEMA ${esquema} CASCADE`
-                );
+                await destino.eliminarEsquemaTemporal(conexion, esquema);
 
                 console.log('Esquema temporal eliminado.');
             }
@@ -124,7 +127,7 @@ async function ejecutarIntegracion() {
             console.error('Error de limpieza:', error.message);
             process.exitCode = 1;
         } finally {
-            await conexion.end();
+            await conexion?.end();
         }
     }
 }

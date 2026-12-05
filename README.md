@@ -146,6 +146,8 @@ Completar las variables:
 - PORT: puerto del servidor.
 - DB_HOST: direccion de PostgreSQL.
 - DB_PORT: puerto de PostgreSQL.
+- DB_SSL: TLS habilitado por defecto. Usa `false` solo si PostgreSQL
+  se ejecuta en `localhost`, `127.0.0.1` o `::1` sin TLS.
 - DB_NAME: nombre de la base de datos.
 - DB_USER: usuario autorizado.
 - DB_PASSWORD: contrasena de PostgreSQL.
@@ -435,7 +437,18 @@ ficticios y un esquema temporal de PostgreSQL.
 El ejecutor prepara sus propias tablas y datos iniciales,
 verifica el aislamiento y elimina su esquema al terminar.
 
+Antes de ejecutar integracion, exporta en el proceso las variables
+`DB_HOST` con una direccion local y `DB_NAME=nutrivida_pruebas`.
+Los ejecutores comprueban la base y la direccion reportadas por
+PostgreSQL en la misma conexion que crea o elimina el esquema.
 El usuario de PostgreSQL necesita permiso para crear esquemas.
+
+Para comprobar la configuracion TLS y el aislamiento sin abrir
+una conexion a PostgreSQL, ejecuta desde el backend:
+
+```powershell
+node --test pruebas/postgresLocal.prueba.js
+```
 Se recomienda utilizar una base de datos exclusiva de pruebas
 fuera del entorno academico.
 
