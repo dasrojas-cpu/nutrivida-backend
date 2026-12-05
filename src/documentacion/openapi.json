@@ -83,7 +83,8 @@
             "type": "string",
             "enum": [
               "paciente",
-              "administrador"
+              "administrador",
+              "nutricionista"
             ]
           },
           "activo": {
@@ -214,13 +215,21 @@
             "type": "string",
             "example": "10:30",
             "pattern": "^([01][0-9]|2[0-3]):(00|30)$"
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500,
+            "description": "Motivo de la consulta informado por el paciente.",
+            "example": "Evaluacion nutricional para mejorar mis habitos alimenticios"
           }
         },
         "required": [
           "codigo_servicio",
           "nutricionista_id",
           "fecha_reserva",
-          "hora_reserva"
+          "hora_reserva",
+          "motivo"
         ],
         "additionalProperties": false
       },
@@ -262,6 +271,13 @@
           "estado": {
             "type": "string",
             "example": "confirmada"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Motivo registrado al solicitar la cita.",
+            "example": "Evaluacion nutricional para mejorar mis habitos alimenticios"
           }
         }
       },
@@ -715,7 +731,8 @@
             "type": "string",
             "example": "CN001",
             "minLength": 1,
-            "maxLength": 20
+            "maxLength": 20,
+            "pattern": "^[A-Z0-9]{1,20}$"
           }
         }
       ],
@@ -1707,6 +1724,308 @@
           },
           "500": {
             "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reservas/{id}/estado": {
+      "patch": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Confirmar o cancelar una reserva",
+        "description": "Solo el nutricionista asignado puede cambiar el estado de su cita.",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "estado"
+                ],
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "confirmada",
+                      "cancelada"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reserva actualizada"
+          },
+          "400": {
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "description": "Autenticacion requerida"
+          },
+          "403": {
+            "description": "Acceso prohibido"
+          },
+          "404": {
+            "description": "Reserva no encontrada"
+          },
+          "409": {
+            "description": "Cambio de estado no permitido"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      }
+    },
+    "/api/v1/reservas/{id}/cancelar": {
+      "patch": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Cancelar una cita propia del paciente",
+        "description": "Solo el paciente autenticado puede cancelar una reserva propia pendiente o confirmada.",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cita cancelada correctamente"
+          },
+          "400": {
+            "description": "Identificador de reserva invalido"
+          },
+          "401": {
+            "description": "Autenticacion requerida"
+          },
+          "403": {
+            "description": "Usuario sin permisos"
+          },
+          "404": {
+            "description": "Reserva propia no encontrada"
+          },
+          "409": {
+            "description": "La reserva ya no puede cancelarse"
+          },
+          "500": {
+            "description": "Error interno del servidor"
+          }
+        }
+      }
+    },
+    "/api/v1/reservas/administracion": {
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "summary": "Consultar todas las reservas de la clinica",
+        "description": "Operacion exclusiva del administrador. Entrega las reservas ordenadas por fecha, con paginacion de 20 resultados.",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Numero de pagina solicitado",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "description": "Filtrar las reservas segun su estado.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "todas",
+                "pendiente",
+                "confirmada",
+                "cancelada"
+              ],
+              "default": "todas"
+            }
+          },
+          {
+            "name": "paciente",
+            "in": "query",
+            "required": false,
+            "description": "Buscar reservas por nombre del paciente.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": ""
+            }
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "description": "Filtrar reservas por fecha exacta.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservas consultadas correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reservas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "paciente": {
+                            "type": "string"
+                          },
+                          "servicio": {
+                            "type": "string"
+                          },
+                          "nutricionista": {
+                            "type": "string"
+                          },
+                          "fecha_reserva": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "hora_reserva": {
+                            "type": "string"
+                          },
+                          "duracion_minutos": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "precio": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "estado": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "pagina": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "totalPaginas": {
+                      "type": "integer"
+                    },
+                    "estadoFiltro": {
+                      "type": "string",
+                      "enum": [
+                        "todas",
+                        "pendiente",
+                        "confirmada",
+                        "cancelada"
+                      ]
+                    },
+                    "pacienteFiltro": {
+                      "type": "string"
+                    },
+                    "fechaFiltro": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Numero de pagina invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticacion requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso no autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
             "content": {
               "application/json": {
                 "schema": {

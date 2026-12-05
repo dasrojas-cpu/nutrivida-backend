@@ -88,7 +88,8 @@ async function agendarReserva(datos, usuario) {
                     hora_reserva: datos.hora_reserva,
                     duracion_minutos: minutos,
                     precio: servicio.precio,
-                    estado: 'pendiente'
+                    estado: 'pendiente',
+                    motivo: datos.motivo.trim()
                 };
 
                 // Comprobar disponibilidad

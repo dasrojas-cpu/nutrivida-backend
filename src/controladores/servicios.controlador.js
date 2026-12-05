@@ -1,6 +1,9 @@
 const servicio = require(
     '../servicios/servicios.servicio'
 );
+const { validarCodigo } = require(
+    '../validaciones/codigoServicio.validacion'
+);
 
 // Mostrar el catalogo
 async function listar(solicitud, respuesta) {
@@ -13,7 +16,7 @@ async function listar(solicitud, respuesta) {
 async function buscar(solicitud, respuesta) {
     const codigo = solicitud.params.codigo;
 
-    if (!codigo.trim() || codigo.length > 20) {
+    if (!validarCodigo(codigo)) {
         return respuesta.status(400).json({
             mensaje: 'Codigo de servicio invalido'
         });

@@ -120,7 +120,8 @@ async function ejecutarPruebas() {
             codigo_servicio: 'CN001',
             nutricionista_id: idNutricionista,
             fecha_reserva: obtenerFecha(),
-            hora_reserva: '10:00'
+            hora_reserva: '10:00',
+            motivo: 'Consulta nutricional inicial'
         };
 
         const creada = await solicitar(

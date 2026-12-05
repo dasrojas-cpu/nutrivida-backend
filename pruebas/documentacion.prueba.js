@@ -9,7 +9,7 @@ async function comprobarDocumentacion() {
 
     console.log('Estructura OpenAPI: APROBADO');
 
-    const metodos = ['get', 'post', 'put', 'delete'];
+    const metodos = ['get', 'post', 'put', 'patch', 'delete'];
 
     let operaciones = 0;
 
@@ -25,7 +25,7 @@ async function comprobarDocumentacion() {
         }
     }
 
-    comprobar.equal(operaciones, 18);
+    comprobar.equal(operaciones, 21);
 
     console.log('Cantidad de operaciones: APROBADO');
 

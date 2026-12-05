@@ -6,6 +6,7 @@ const rutasAutenticacion = require('./rutas/autenticacion.rutas');
 const rutasReservas = require('./rutas/reservas.rutas');
 const rutasNutricionistas = require('./rutas/nutricionistas.rutas');
 const rutasUsuarios = require('./rutas/usuarios.rutas');
+const rutasFichasClinicas = require('./rutas/fichasClinicas.rutas');
 
 const documentacion = require('./documentacion/swagger');
 const aplicacion = express();
@@ -35,6 +36,7 @@ aplicacion.use('/api/v1/auth', rutasAutenticacion);
 aplicacion.use('/api/v1/reservas', rutasReservas);
 aplicacion.use('/api/v1/nutricionistas', rutasNutricionistas);
 aplicacion.use('/api/v1/usuarios', rutasUsuarios);
+aplicacion.use('/api/v1/fichas-clinicas', rutasFichasClinicas);
 
 // Controlar rutas inexistentes
 aplicacion.use((solicitud, respuesta) => {

@@ -15,7 +15,8 @@ const reserva = {
     codigo_servicio: 'CN001',
     nutricionista_id: 1,
     fecha_reserva: '2026-11-16',
-    hora_reserva: '10:30'
+    hora_reserva: '10:30',
+    motivo: 'Consulta nutricional inicial'
 };
 
 // Prueba 1: Datos correctos
