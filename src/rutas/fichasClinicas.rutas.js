@@ -16,6 +16,10 @@ const controladorMediciones = require(
     '../controladores/medicionesNutricionales.controlador'
 );
 
+const controladorPlanes = require(
+    '../controladores/planesAlimenticios.controlador'
+);
+
 const enrutador = Router();
 
 // Todas las operaciones clinicas requieren autenticacion.
@@ -73,6 +77,19 @@ enrutador.put(
     controlador.actualizarFicha
 );
 
+// Consultar y actualizar planes alimenticios.
+enrutador.get(
+    '/nutricionista/:id/plan',
+    accesoNutricionista,
+    controladorPlanes.consultarNutricionista
+);
+
+enrutador.put(
+    '/nutricionista/:id/plan',
+    accesoNutricionista,
+    controladorPlanes.guardar
+);
+
 // Rutas exclusivas del paciente.
 const accesoPaciente =
     permisos.permitirRoles('paciente');
@@ -93,6 +110,13 @@ enrutador.get(
     '/paciente/:id',
     accesoPaciente,
     controlador.buscarFichaPaciente
+);
+
+// El paciente solo puede consultar su propio plan.
+enrutador.get(
+    '/paciente/:id/plan',
+    accesoPaciente,
+    controladorPlanes.consultarPaciente
 );
 
 module.exports = enrutador;
