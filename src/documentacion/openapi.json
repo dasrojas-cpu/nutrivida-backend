@@ -31,6 +31,12 @@
     {
       "name": "Usuarios",
       "description": "Gestion administrativa de usuarios"
+    },
+    {
+      "name": "Planes alimenticios"
+    },
+    {
+      "name": "Reportes"
     }
   ],
   "components": {
@@ -410,6 +416,51 @@
             "type": "string"
           }
         }
+      },
+      "SolicitudPlanAlimenticio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "titulo",
+          "objetivo",
+          "desayuno",
+          "almuerzo",
+          "cena",
+          "colaciones",
+          "recomendaciones"
+        ],
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 120
+          },
+          "objetivo": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "desayuno": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "almuerzo": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "cena": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "colaciones": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "recomendaciones": {
+            "type": "string",
+            "maxLength": 3000
+          }
+        }
       }
     }
   },
@@ -731,8 +782,7 @@
             "type": "string",
             "example": "CN001",
             "minLength": 1,
-            "maxLength": 20,
-            "pattern": "^[A-Z0-9]{1,20}$"
+            "maxLength": 20
           }
         }
       ],
@@ -2026,6 +2076,375 @@
           },
           "500": {
             "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fichas-clinicas/nutricionista/{id}/plan": {
+      "get": {
+        "tags": [
+          "Planes alimenticios"
+        ],
+        "summary": "Consultar plan de una ficha asignada",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan consultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Datos de la consulta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Planes alimenticios"
+        ],
+        "summary": "Crear o actualizar plan alimenticio",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudPlanAlimenticio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plan guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Datos de la consulta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fichas-clinicas/paciente/{id}/plan": {
+      "get": {
+        "tags": [
+          "Planes alimenticios"
+        ],
+        "summary": "Consultar el plan de una ficha propia",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan del paciente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Datos de la consulta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reportes/resumen": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Resumen estadistico exclusivo del administrador",
+        "security": [
+          {
+            "AutenticacionJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicadores administrativos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resumen": {
+                      "type": "object",
+                      "nullable": false,
+                      "description": "Datos de la consulta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Solicitud rechazada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Solicitud rechazada",
             "content": {
               "application/json": {
                 "schema": {
