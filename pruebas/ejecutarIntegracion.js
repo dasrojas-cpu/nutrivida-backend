@@ -11,6 +11,7 @@ const scripts = [
     'schema.sql',
     'relaciones.sql',
     'duracion_reservas.sql',
+    'eft_04_motivo_reserva.sql',
     'datos_iniciales.sql'
 ];
 

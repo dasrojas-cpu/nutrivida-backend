@@ -25,7 +25,7 @@ async function comprobarDocumentacion() {
         }
     }
 
-    comprobar.equal(operaciones, 21);
+    comprobar.equal(operaciones, 25);
 
     console.log('Cantidad de operaciones: APROBADO');
 
