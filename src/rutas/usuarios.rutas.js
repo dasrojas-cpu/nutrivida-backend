@@ -34,6 +34,13 @@ enrutador.get(
     controlador.listar
 );
 
+// Cambiar estado de una cuenta
+enrutador.put(
+    '/:id/estado',
+    ...accesoAdministrador,
+    controlador.cambiarEstado
+);
+
 // Consultar usuario por identificador
 enrutador.get(
     '/:id',

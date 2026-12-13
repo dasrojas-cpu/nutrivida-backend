@@ -16,6 +16,13 @@ rutas.get(
 
 
 rutas.put(
+    '/:id/estado',
+    autenticacion.autenticar,
+    permisos.permitirRoles('administrador'),
+    controlador.actualizarEstado
+);
+
+rutas.put(
     '/:id/usuario',
     autenticacion.autenticar,
     permisos.permitirRoles('administrador'),

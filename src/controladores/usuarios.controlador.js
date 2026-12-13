@@ -99,6 +99,52 @@ async function buscar(solicitud, respuesta) {
     });
 }
 
+// Activar o desactivar una cuenta de usuario
+async function cambiarEstado(solicitud, respuesta) {
+    const error = validacion.validarIdUsuario(
+        solicitud.params.id
+    );
+
+    if (error) {
+        return respuesta.status(400).json({
+            mensaje: error
+        });
+    }
+
+    const activo = solicitud.body?.activo;
+
+    if (typeof activo !== 'boolean') {
+        return respuesta.status(400).json({
+            mensaje: 'El estado debe ser verdadero o falso'
+        });
+    }
+
+    if (!activo &&
+        Number(solicitud.params.id) === Number(solicitud.usuario?.id)) {
+        return respuesta.status(400).json({
+            mensaje: 'No puedes desactivar tu propia cuenta'
+        });
+    }
+
+    const usuario = await servicio.cambiarEstadoUsuario(
+        Number(solicitud.params.id),
+        activo
+    );
+
+    if (!usuario) {
+        return respuesta.status(404).json({
+            mensaje: 'Usuario no encontrado'
+        });
+    }
+
+    respuesta.status(200).json({
+        mensaje: activo
+            ? 'Cuenta activada correctamente'
+            : 'Cuenta desactivada correctamente',
+        usuario
+    });
+}
+
 // Actualizar los datos personales
 async function actualizar(solicitud, respuesta) {
     const errorId = validacion.validarIdUsuario(
@@ -175,5 +221,6 @@ module.exports = {
     listar,
     buscar,
     actualizar,
-    eliminar
+    eliminar,
+    cambiarEstado
 };

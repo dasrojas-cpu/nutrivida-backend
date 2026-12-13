@@ -125,6 +125,32 @@ async function actualizarUsuario(id, usuario) {
     }
 }
 
+// Activar o desactivar una cuenta sin eliminar sus datos
+async function cambiarEstadoUsuario(id, activo) {
+    const resultado = await conexion.query(`
+        UPDATE usuarios
+        SET activo = $2
+        WHERE id = $1
+        RETURNING id, nombre, apellido, correo, activo, rol_id
+    `, [id, activo]);
+
+    if (!resultado.rows[0]) {
+        return null;
+    }
+
+    const usuario = resultado.rows[0];
+
+    const rol = await conexion.query(
+        'SELECT nombre FROM roles WHERE id = $1',
+        [usuario.rol_id]
+    );
+
+    return {
+        ...usuario,
+        rol: rol.rows[0]?.nombre
+    };
+}
+
 // Desactivar un usuario sin eliminar sus datos
 async function desactivarUsuario(id) {
     const resultado = await conexion.query(`
@@ -144,5 +170,6 @@ module.exports = {
     buscarPorId,
     listarUsuarios,
     actualizarUsuario,
-    desactivarUsuario
+    desactivarUsuario,
+    cambiarEstadoUsuario
 };

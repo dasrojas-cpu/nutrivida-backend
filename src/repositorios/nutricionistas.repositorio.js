@@ -2,13 +2,23 @@ const conexion = require('../configuracion/baseDatos');
 
 async function listarNutricionistas() {
     const resultado = await conexion.query(`
-        SELECT id, nombre
+        SELECT id, nombre, activo, usuario_id
         FROM nutricionistas
-        WHERE activo = TRUE
         ORDER BY id
     `);
 
     return resultado.rows;
+}
+
+async function actualizarEstado(id, activo) {
+    const resultado = await conexion.query(`
+        UPDATE nutricionistas
+        SET activo = $2
+        WHERE id = $1
+        RETURNING id, nombre, activo, usuario_id
+    `, [id, activo]);
+
+    return resultado.rows[0] || null;
 }
 
 async function buscarNutricionista(id) {
@@ -93,6 +103,7 @@ async function listarAgendaPorCuenta(idUsuario) {
 }
 module.exports = {
     listarNutricionistas,
+    actualizarEstado,
     buscarNutricionista,
     buscarUsuario,
     guardarVinculo,

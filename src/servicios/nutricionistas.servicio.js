@@ -4,6 +4,16 @@ async function listarNutricionistas() {
     return repositorio.listarNutricionistas();
 }
 
+async function actualizarEstado(id, activo) {
+    const nutricionista = await repositorio.actualizarEstado(id, activo);
+
+    if (!nutricionista) {
+        return { estado: 404, mensaje: 'Nutricionista no encontrado' };
+    }
+
+    return { nutricionista };
+}
+
 async function vincularUsuario(idNutricionista, idUsuario) {
     const nutricionista = await repositorio.buscarNutricionista(
         idNutricionista
@@ -67,6 +77,7 @@ async function listarMisCitas(idUsuario) {
 }
 module.exports = {
     listarNutricionistas,
+    actualizarEstado,
     vincularUsuario,
     listarMisCitas
 };

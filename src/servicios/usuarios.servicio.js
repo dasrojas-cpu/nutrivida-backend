@@ -108,6 +108,23 @@ async function actualizarUsuario(id, datos) {
     );
 }
 
+// Cambiar el estado de una cuenta
+async function cambiarEstadoUsuario(id, activo) {
+    const resultado = await repositorio.cambiarEstadoUsuario(
+        id,
+        activo
+    );
+
+    if (!resultado) {
+        return null;
+    }
+
+    return modelo.representarUsuario(
+        resultado,
+        resultado.rol
+    );
+}
+
 // Desactivar un usuario
 async function desactivarUsuario(id) {
     return repositorio.desactivarUsuario(id);
@@ -119,5 +136,6 @@ module.exports = {
     listarUsuarios,
     obtenerUsuario,
     actualizarUsuario,
-    desactivarUsuario
+    desactivarUsuario,
+    cambiarEstadoUsuario
 };
